@@ -307,7 +307,7 @@
     if (s.out) return;
     const c = s.cap; c.next = Math.min(c.next, s.q + 3); // после выборов кварталы считаются заново
     if (c.task && c.task.due <= s.q) { add(s, 'capDue', undefined, c.task); c.task = null; c.next = s.q + 2; }
-    else if (!c.task && s.q >= c.next && left(s) > 2 && !s.inbox.some(a => a.id === 'capTask' || a.id === 'capDue')) { const L = Object.keys(QUOTA).filter(k => k !== c.last), w = L.map(k => QUOTA[k].w(s)); let r = rnd(s) * w.reduce((a, b) => a + b, 0), k = L[0]; for (let i = 0; i < L.length; i++) if ((r -= w[i]) <= 0) { k = L[i]; break; } c.last = k; c.next = s.q + 3; add(s, 'capTask', undefined, { k, goal: QUOTA[k].goal(QUOTA[k].v(s)) }); }
+    else if (!c.task && (!s.guide || G.know(s, 'cap')) && s.q >= c.next && left(s) > 2 && !s.inbox.some(a => a.id === 'capTask' || a.id === 'capDue')) { const L = Object.keys(QUOTA).filter(k => k !== c.last), w = L.map(k => QUOTA[k].w(s)); let r = rnd(s) * w.reduce((a, b) => a + b, 0), k = L[0]; for (let i = 0; i < L.length; i++) if ((r -= w[i]) <= 0) { k = L[i]; break; } c.last = k; c.next = s.q + 3; add(s, 'capTask', undefined, { k, goal: QUOTA[k].goal(QUOTA[k].v(s)) }); }
     if (left(s) === 3 && s.rival.state === 'deputy' && s.rival.mood < 8) quit(s, 'перед выборами захотелось большего');
     if (left(s) === 2 && foe(s)) add(s, 'debate');
   }

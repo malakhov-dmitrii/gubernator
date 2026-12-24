@@ -20,6 +20,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { write(before); return fail('В браузере нет места: ничего не изменилось. Удали одну из сохранённых партий'); }
     if (id) write(shelf().filter(x => x.id !== id)); start(d); return true;
   }
+  window.swapGame = swap;
   window.passed = k => { const D = read(DONE, {}); if (D[k || 'plain']) return; D[k || 'plain'] = 1; try { localStorage.setItem(DONE, JSON.stringify(D)); } catch {} };
 
   // ---------- картинки ----------

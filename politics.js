@@ -141,6 +141,7 @@
       opts: s => [O('Выйти к людям', { inf: -8, g: { w: rating(s) > 42 ? 10 : 3 } }, rating(s) > 42 ? 'Тебя пока готовы слушать' : 'Тебя могут освистать'), O('Раздать выплаты', { bud: -money(s, 9), g: { w: 10, p: -4 } }), O('Разогнать', { press: 18, komp: 1, inf: 4, g: { w: -7, p: -7, b: -2 } }), O('Переждать', { g: { w: -6 } })] },
     invest: { n: 'Приехал инвестор', w: s => s.ents.filter(e => e.kind === 'plant').length < 3 ? 1.6 + s.c.unemp * 16 : 0, text: s => `Хочет завод на 700 мест. ${s.c.lack > .03 ? 'Но рук и так не хватает: он переманит людей у твоих.' : s.c.unemp > .1 ? 'Для города это спасение.' : 'Место просит на полях.'}`,
       opts: s => [O('Пустить на поля', { g: { w: s.c.unemp > .08 ? 8 : 2, v: -7, b: s.c.lack > .03 ? -6 : 3 }, go: s => plantNew(s, true) }), O('Пустить, но с очисткой', { inf: -10, g: { w: s.c.unemp > .08 ? 7 : 2, v: -2, b: s.c.lack > .03 ? -5 : 2 }, go: s => plantNew(s, false) }), O('Отказать', { g: { w: s.c.unemp > .1 ? -6 : 0, v: 2, b: s.c.lack > .03 ? 3 : -2 } })] },
+    yard: { n: 'Пустырь у школы', w: () => 0, text: () => 'Рядом со школой пустует участок. Учителя просят сквер, торговцы хотят поставить магазины.', opts: s => [O('Разбить сквер', { bud: -money(s, 3), g: { p: 5, w: 3 } }), O('Отдать под магазины', { bud: money(s, 4), g: { b: 6, p: -4 } }), O('Оставить как есть', { g: { p: -2, b: -2 } })] },
     fest: { n: 'День города', w: s => s.budget > money(s, 22) ? 1 : .3, text: s => `Оргкомитет просит салют и певца. ${s.g.w < 45 || s.g.p < 45 ? 'Люди злые, праздник могут не понять.' : 'Настроение хорошее, люди ждут.'}`, opts: s => { const bad = s.g.w < 45 || s.g.p < 45; return [O('Гулять с размахом', { bud: -money(s, 7), g: bad ? { w: -3, p: -4 } : { w: 6, v: 3, p: 2 }, go: s => { s.salute = s.week + 2; } }), O('Деньги отдать школам', { bud: -money(s, 5), g: { p: 6 } }), O('Пусть платит бизнес, потом сочтёмся', { inf: -3, owe: 1, g: { w: 4, b: -1 } }, 'За тобой останется долг'), O('Отметить скромно', { g: bad ? { p: 1 } : { w: -2 } })]; }, ent: s => live(s) },
     flood: { n: 'Паводок', w: s => s.q % 4 === 0 ? 1.2 + s.c.lost * 5 : 0, text: s => s.c.lost > .22 ? 'Вода пришла там, где раньше стоял лес. Деревни подтоплены сильно.' : 'Река вышла из берегов, но лес удержал большую часть воды.', opts: s => { const k = s.c.lost > .22 ? 2 : 1; return [O('Помочь всем', { bud: -money(s, 6 * k), g: { v: 7 * k, w: 1 } }), O('Послать технику предприятий', { inf: -7 * k, press: 4, g: { v: 5 * k, b: -3 } }), O('Сослаться на страховки', { g: { v: -7 * k } })]; } },
     center: { n: 'Столица просит цифры', w: s => s.cap.task ? 0 : .8, text: s => `Нужен отчёт о жизни города. Правда такая: безработица ${pct(s.c.unemp)}, река ${s.river > 45 ? 'грязная' : 'терпимая'}. ${s.c.unemp < .07 && s.river < 40 ? 'Хвастаться есть чем.' : 'За красивый отчёт дадут денег.'}`, opts: s => { const ok = s.c.unemp < .07 && s.river < 40; return [O('Приукрасить', { bud: money(s, 11), komp: 1, inf: 4, go: s => { s.cap.fake++; } }, 'Останется след'), O('Показать как есть', ok ? { bud: money(s, 8), inf: 8 } : { inf: -4, g: { p: 3, v: 3 } })]; } },
@@ -212,7 +213,7 @@
   const SITE = { river: ['clean'], school: ['school', 'hosp'], dark: ['power'], cold: ['heat'], fire: ['fire'], poor: ['social'], jam: ['ring'], gear: ['police'], gang: ['police'] };
   const calm = (s, k) => (s.asked && s.t0 + s.q - s.asked[k] < 5 ? .2 : 1) * (SITE[k] && s.sites.some(p => SITE[k].includes(p.k)) ? .15 : 1); // недавно решали или уже строится
   function draw(s) {
-    const L = Object.keys(A).filter(k => !!A[k].out === !!s.out && !s.recent.includes(k) && !s.inbox.some(a => a.id === k)).map(k => [k, A[k].w(s) * calm(s, k), A[k].ent ? A[k].ent(s) : null]).filter(([, w, e]) => w > 0 && (!e || e.length));
+    const L = Object.keys(A).filter(k => !!A[k].out === !!s.out && !(s.guide && G.early(s, k)) && !s.recent.includes(k) && !s.inbox.some(a => a.id === k)).map(k => [k, A[k].w(s) * calm(s, k), A[k].ent ? A[k].ent(s) : null]).filter(([, w, e]) => w > 0 && (!e || e.length));
     let r = rnd(s) * L.reduce((a, l) => a + l[1], 0);
     for (const [k, w, e] of L) if ((r -= w) <= 0) { s.recent.push(k); if (s.recent.length > 3) s.recent.shift(); add(s, k, e ? pick(s, e) : undefined); return; }
   }
@@ -249,7 +250,7 @@
       const d = !s.out && (came(s).n < 2 || left(s) < 2) && s.debts.find(d => d.due <= s.q || (left(s) <= 2 && d.size > 1)); if (d) { s.debts = s.debts.filter(x => x !== d); if (s.ents[d.ent].open) add(s, 'debt', d.ent, { size: d.size }); }
       if (left(s) === 1) add(s, s.out ? 'outVote' : 'vote');
     }
-    if (w === 3 || w === 8) { if (s.inbox.length < 3 && came(s).n < 2) (G.folkCall && G.folkCall(s)) || draw(s); }
+    if ((w === 3 || w === 8) && (!s.guide || G.know(s, 'inf'))) { if (s.inbox.length < 3 && came(s).n < 2) (G.folkCall && (!s.guide || G.know(s, 'folk')) && G.folkCall(s)) || draw(s); }
     G.weekly(s);
     if (w === 0) endQuarter(s);
   }

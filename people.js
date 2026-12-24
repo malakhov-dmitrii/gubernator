@@ -33,6 +33,6 @@ const Art = (() => {
   const icon = (k, cls = '') => span('ico ' + cls, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[k] || I.inbox}</svg>`);
   const face = (name, mood, cls = '') => span('face ' + cls, svg(name, mood));
   const pics = {}, pic = name => { if (!pics[name]) { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg(name).replace('<svg ', '<svg width="64" height="64" ')); pics[name] = i; } return pics[name]; };
-  const FOR = { river: 'river', school: 'school', dark: 'power', cold: 'heat', fire: 'fire', gang: 'crime', poor: 'social', kids: 'hands', champ: 'star', back: 'crime', wages: 'p', wageDue: 'p', jam: 'jam', strike: 'out', invest: 'jobs', flood: 'river', press: 'news', dacha: 'tree', woods: 'tree', vote: 'flag', quarter: 'dist', quarterDue: 'dist', outPeople: 'hands', outLeak: 'inbox', outCase: 'laws', outQuarter: 'dist', outVote: 'flag' };
+  const FOR = { yard: 'school', river: 'river', school: 'school', dark: 'power', cold: 'heat', fire: 'fire', gang: 'crime', poor: 'social', kids: 'hands', champ: 'star', back: 'crime', wages: 'p', wageDue: 'p', jam: 'jam', strike: 'out', invest: 'jobs', flood: 'river', press: 'news', dacha: 'tree', woods: 'tree', vote: 'flag', quarter: 'dist', quarterDue: 'dist', outPeople: 'hands', outLeak: 'inbox', outCase: 'laws', outQuarter: 'dist', outVote: 'flag' };
   return { icon, face, pic, FOR };
 })();
