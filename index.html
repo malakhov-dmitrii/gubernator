@@ -29,7 +29,7 @@ button[aria-pressed=true] { background:var(--stamp); border-color:var(--stamp); 
 #snd { border:0; background:#ffffff24; color:#fff; min-height:0; width:32px; height:32px; border-radius:10px; padding:0; display:grid; place-items:center } #snd svg { width:17px; height:17px }
 .bar { height:6px; border-radius:3px; background:#e6e9e8; overflow:hidden } .bar i { display:block; height:100%; border-radius:3px; background:var(--stamp); transform-origin:0 0 } #head .bar { height:4px; margin-top:9px; background:#ffffff33 } #head .bar i { background:#ffd166 }
 #res { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:12px 12px 0 } #res { cursor:pointer } #res>div { background:var(--soft); border-radius:11px; padding:7px 9px } #res b { display:block; font-size:21px; line-height:1.15; font-variant-numeric:tabular-nums } #res span { color:var(--dim); font-size:12.5px; line-height:1.25; display:block; white-space:nowrap }
-#mood { padding:11px 16px 0; display:grid; gap:6px } #mood>div { display:grid; grid-template-columns:18px 88px 1fr 24px; gap:8px; align-items:center } #mood .ico { color:var(--dim) } #mood .ico svg { width:17px; height:17px } #mood em { font-style:normal; font-weight:700; text-align:right; font-variant-numeric:tabular-nums }
+#mood { padding:11px 16px 0; display:grid; gap:6px } #mood>div { display:grid; grid-template-columns:18px 98px 1fr 24px; gap:8px; align-items:center } #mood .ico { color:var(--dim) } #mood .ico svg { width:17px; height:17px } #mood em { font-style:normal; font-weight:700; text-align:right; font-variant-numeric:tabular-nums }
 #block { margin:11px 16px 0; padding:9px 0 11px; border-top:1px solid var(--line); font-size:14.5px } #block button,#foes button { width:100%; border:0; background:none; padding:4px 0; min-height:0; display:block } #block b { color:var(--bad) } #block .ico { color:var(--bad); margin-right:7px; vertical-align:-3px } #block .ico svg { width:17px; height:17px }
 #foes:not(:empty) { padding:8px 16px 10px; background:var(--soft); display:grid; gap:2px; font-size:14.5px } #foes .row { align-items:center } #foes .row>span:first-child { display:flex; align-items:center; gap:8px } #foes .ico { width:26px; color:var(--stamp) }
 #bar { position:fixed; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:4px; padding:6px } #bar button { text-align:center; white-space:nowrap; border-color:transparent; background:none; position:relative; padding:6px 11px 5px; font-size:13px; line-height:1.2; border-radius:11px } #bar button:hover { background:var(--soft); border-color:transparent } #bar button[aria-pressed=true] { background:var(--stamp) } #bar .tab .ico { display:grid; margin:0 auto 2px } #bar .tab .ico svg { width:22px; height:22px }
@@ -78,7 +78,7 @@ dialog h2 { font-size:30px; margin:0 0 8px } .news { background:#f8f4ea; font-fa
 .eff{display:block;margin-top:4px;color:var(--good)!important;font-weight:700}.paid{margin:14px 0;display:grid;gap:7px;font-size:14px}.mark.plain::after{display:none}.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{text-align:center;justify-content:center;min-height:44px;padding:8px 4px}
 @media (min-width:761px) and (max-width:1080px) { #bar { max-width:calc(100vw - 16px); overflow-x:auto } #bar button { padding:6px 5px 5px; font-size:12px } #bar .sp { width:30px } }
 </style>
-<link rel="stylesheet" href="skin.css?v=27">
+<link rel="stylesheet" href="skin.css?v=28">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22315f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Губернатор"><meta property="og:image" content="https://malakhov-dmitrii.github.io/gubernator/icon-512.png">
 </head>
 <body>
@@ -90,7 +90,7 @@ dialog h2 { font-size:30px; margin:0 0 8px } .news { background:#f8f4ea; font-fa
 <div id="hint" role="status"></div>
 <nav id="bar" class="card"></nav>
 <dialog id="dlg"></dialog>
-<script src="three.js?v=27"></script><script src="city.js?v=27"></script><script src="politics.js?v=27"></script><script src="drama.js?v=27"></script><script src="night.js?v=27"></script><script src="people.js?v=27"></script><script src="view.js?v=27"></script><script src="sound.js?v=27"></script><script src="starts.js?v=27"></script><script src="shocks.js?v=27"></script><script src="folk-cast.js?v=27"></script><script src="folk-cast2.js?v=27"></script><script src="folk.js?v=27"></script><script src="guide.js?v=27"></script>
+<script src="three.js?v=28"></script><script src="city.js?v=28"></script><script src="politics.js?v=28"></script><script src="drama.js?v=28"></script><script src="night.js?v=28"></script><script src="people.js?v=28"></script><script src="ui-kit.js?v=28"></script><script src="ui-homes.js?v=28"></script><script src="view.js?v=28"></script><script src="sound.js?v=28"></script><script src="starts.js?v=28"></script><script src="shocks.js?v=28"></script><script src="folk-cast.js?v=28"></script><script src="folk-cast2.js?v=28"></script><script src="folk.js?v=28"></script><script src="guide.js?v=28"></script>
 <script>
 'use strict';
 const $ = q => document.querySelector(q), G = Gov, T = G.T, cv = $('#map'), cx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -592,6 +592,6 @@ addEventListener('DOMContentLoaded', () => { // после файлов ui-*.js:
   requestAnimationFrame(frame);
 });
 </script>
-<script src="ui-night.js?v=27"></script><script src="ui-starts.js?v=27"></script><script src="ui-shocks.js?v=27"></script><script src="ui-folk.js?v=27"></script><script src="ui-guide.js?v=27"></script><script src="ui-skin.js?v=27"></script>
+<script src="ui-night.js?v=28"></script><script src="ui-starts.js?v=28"></script><script src="ui-shocks.js?v=28"></script><script src="ui-folk.js?v=28"></script><script src="ui-guide.js?v=28"></script><script src="ui-skin.js?v=28"></script>
 </body>
 </html>
