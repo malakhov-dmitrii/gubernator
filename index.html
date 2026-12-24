@@ -78,7 +78,7 @@ dialog h2 { font-size:30px; margin:0 0 8px } .news { background:#f8f4ea; font-fa
 .eff{display:block;margin-top:4px;color:var(--good)!important;font-weight:700}.paid{margin:14px 0;display:grid;gap:7px;font-size:14px}.mark.plain::after{display:none}.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{text-align:center;justify-content:center;min-height:44px;padding:8px 4px}
 @media (min-width:761px) and (max-width:1080px) { #bar { max-width:calc(100vw - 16px); overflow-x:auto } #bar button { padding:6px 5px 5px; font-size:12px } #bar .sp { width:30px } }
 </style>
-<link rel="stylesheet" href="skin.css?v=28">
+<link rel="stylesheet" href="skin.css?v=29">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22315f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Губернатор"><meta property="og:image" content="https://malakhov-dmitrii.github.io/gubernator/icon-512.png">
 </head>
 <body>
@@ -90,7 +90,7 @@ dialog h2 { font-size:30px; margin:0 0 8px } .news { background:#f8f4ea; font-fa
 <div id="hint" role="status"></div>
 <nav id="bar" class="card"></nav>
 <dialog id="dlg"></dialog>
-<script src="three.js?v=28"></script><script src="city.js?v=28"></script><script src="politics.js?v=28"></script><script src="drama.js?v=28"></script><script src="night.js?v=28"></script><script src="people.js?v=28"></script><script src="ui-kit.js?v=28"></script><script src="ui-homes.js?v=28"></script><script src="view.js?v=28"></script><script src="sound.js?v=28"></script><script src="starts.js?v=28"></script><script src="shocks.js?v=28"></script><script src="folk-cast.js?v=28"></script><script src="folk-cast2.js?v=28"></script><script src="folk.js?v=28"></script><script src="guide.js?v=28"></script>
+<script src="three.js?v=29"></script><script src="city.js?v=29"></script><script src="politics.js?v=29"></script><script src="drama.js?v=29"></script><script src="night.js?v=29"></script><script src="people.js?v=29"></script><script src="ui-kit.js?v=29"></script><script src="ui-homes.js?v=29"></script><script src="view.js?v=29"></script><script src="sound.js?v=29"></script><script src="starts.js?v=29"></script><script src="shocks.js?v=29"></script><script src="folk-cast.js?v=29"></script><script src="folk-cast2.js?v=29"></script><script src="folk.js?v=29"></script><script src="guide.js?v=29"></script>
 <script>
 'use strict';
 const $ = q => document.querySelector(q), G = Gov, T = G.T, cv = $('#map'), cx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -412,7 +412,7 @@ const PANELS = {
       el('h3', {}, 'Кто за тебя, из 100'), ...Object.entries(G.GROUPS).map(([k, g]) => { const v = s.g[k], w = B.filter(b => HURT[k].includes(b.k)).slice(0, 2).map(b => b.n.toLowerCase()), i = el('i'); i.style.transform = `scaleX(${v / 100})`; i.style.background = v < 40 ? 'var(--bad)' : v > 55 ? 'var(--good)' : '#c08a1e'; return el('div', { className: 'item srv' }, Art.icon(k, 'tile'), el('div', {}, el('div', { className: 'row' }, el('b', {}, g.n), el('b', {}, num(v))), el('div', { className: 'bar' }, i), el('div', { className: 'why' }, `${num(g.k * 100)}% веса. ${w.length ? 'Злит: ' + w.join(', ') : 'Больших жалоб нет'}`))); }),
       el('h3', {}, 'Из чего складывается результат'), ...G.ballot(s).filter(([, x]) => Math.abs(x) >= .1).map(([n, x]) => { const k = n.startsWith('Соперник') ? 'rival' : go[n], R = [el('span', {}, n + (k ? ' ›' : '')), el('b', { className: x > 0 ? 'good' : 'bad' }, (x > 0 ? '+' : '') + G.fmt(x))]; return k ? btn({ className: 'row item', style: 'width:100%;border-width:1px 0 0;border-radius:0;background:none;padding:11px 0', onclick: () => show({ k }) }, R) : el('div', { className: 'row item' }, R); }), el('p', { className: 'dim' }, 'Отсчёт идёт от 50%.'),
       el('h3', {}, 'О тебе'), el('p', {}, G.portrait(s) + '. ' + (s.komp < 1 ? 'Следов за тобой нет.' : s.komp < 4 ? 'Кое-какие следы остались. Журналисты могут найти.' : 'Следов много. Рано или поздно это всплывёт.') + ' ' + (s.press > 25 ? 'Бизнес боится твоих проверок.' : s.press > 10 ? 'Бизнес чувствует нажим.' : '')),
-    el('div', { className: 'opts' }, s.out ? '' : opt('Заказать хорошую прессу', (s.prQ === s.q + s.term * 100 ? 'В этом квартале уже было. ' : 'Раз в квартал. ') + 'Если город в беде, верят хуже', s.fund < G.prCost(s) || s.prQ === s.q + s.term * 100, () => act(G.pr(s)), `${G.prCost(s)} млн из штаба`), opt('Что значат цифры сверху', '', false, () => show({ k: 'nums' })), opt('Как играть', '', false, () => guide()), opt(Sound.on ? 'Выключить звук' : 'Включить звук', '', false, () => { noise(); act(); }), opt('Перенести партию', 'Сохранить в файл или открыть на другом устройстве', false, () => show({ k: 'move' })), opt('Новая партия и сохранённые', 'Выбрать другое начало или вернуться к прежней партии. Эта не пропадёт', false, () => pickDlg()))]; },
+    el('div', { className: 'opts' }, s.out ? '' : opt('Заказать хорошую прессу', (s.prQ === s.q + s.term * 100 ? 'В этом квартале уже было. ' : 'Раз в квартал. ') + 'Если город в беде, верят хуже', s.fund < G.prCost(s) || s.prQ === s.q + s.term * 100, () => act(G.pr(s)), `${G.prCost(s)} млн из штаба`), opt('Что значат цифры сверху', '', false, () => show({ k: 'nums' })), opt('Как играть', '', false, () => guide()), opt(Sound.on ? 'Выключить звук' : 'Включить звук', '', false, () => { noise(); act(); }), opt('Перенести партию', 'Сохранить в файл или открыть на другом устройстве', false, () => show({ k: 'move' })), opt('Меню', 'Сохранить, загрузить, новая партия', false, () => menuDlg()))]; },
 };
 const mainly = k => 'Живут: ' + Object.entries(G.DIST[k].mix).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([g]) => G.GROUPS[g].n.toLowerCase()).join(' и ');
 const ago = w => { const d = s.t0 + s.q - w.a; return d < 1 ? 'в этом квартале' : `кварталов назад: ${d}`; }, when = q => q <= s.q ? 'Срок подошёл' : `Срок через кварталов: ${q - s.q}`;
@@ -592,6 +592,6 @@ addEventListener('DOMContentLoaded', () => { // после файлов ui-*.js:
   requestAnimationFrame(frame);
 });
 </script>
-<script src="ui-night.js?v=28"></script><script src="ui-starts.js?v=28"></script><script src="ui-shocks.js?v=28"></script><script src="ui-folk.js?v=28"></script><script src="ui-guide.js?v=28"></script><script src="ui-skin.js?v=28"></script>
+<script src="ui-night.js?v=29"></script><script src="ui-starts.js?v=29"></script><script src="ui-shocks.js?v=29"></script><script src="ui-folk.js?v=29"></script><script src="ui-guide.js?v=29"></script><script src="ui-skin.js?v=29"></script>
 </body>
 </html>

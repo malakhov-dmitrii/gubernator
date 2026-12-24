@@ -1,6 +1,6 @@
 // Портреты и значки. Всё рисуется кодом, без картинок.
 const Art = (() => {
-  const I = { turn: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v4.6h-4.6"/>',
+  const I = { menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', turn: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v4.6h-4.6"/>',
     inbox: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>', build: '<path d="M5 21h8M8 21V4M8 4h12M8 4 4 8h4M17 4v6"/><path d="M15 10h4v3h-4z"/>', serv: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>', dist: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', laws: '<path d="M12 3v18M7 21h10M4 7h16M7 7l-3 7h6zM17 7l-3 7h6z"/>',
     deals: '<circle cx="6" cy="7" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="18" r="3"/><path d="M9 7h6M7.5 9.6l3 5.8M16.5 9.6l-3 5.8"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>', out: '<path d="M4 10v4h3l9 5V5l-9 5zM19 9a4 4 0 0 1 0 6"/>',
     school: '<path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>', hosp: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>', power: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', water: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', heat: '<path d="M12 3c1 4 5 5 5 11a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 3 2 3 4 1-2 1-5 0-9z"/>', police: '<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zM9 12l2 2 4-4"/>', fire: '<path d="M8 21V9a4 4 0 0 1 8 0v12zM6 21h12M8 13h8M10 5V3h4v2"/>', social: '<path d="M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1.5 4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/>',

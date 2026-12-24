@@ -1,6 +1,6 @@
 // Экран выбора начала, полка сохранённых партий и цель начала в «Целях». Подключается после основного скрипта.
 {
-  const SHELF = KEY + '.shelf', DONE = 'gubernator.done', MAX = 8;
+  const SHELF = KEY + '.shelf', DONE = 'gubernator.done', MAX = 12;
   Object.assign(Art.FOR, { pitLeak: 'news', pitLeave: 'hands', pitAfter: 'jobs', resFirst: 'homes', resWinter: 'jobs', resShip: 'river', scLive: 'news', scOwn: 'laws' });
   document.head.append(el('style', { textContent: `
 .sg-list { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px } .sg-card { padding:0; overflow:hidden; border-radius:16px; display:flex; flex-direction:column; justify-content:flex-start } .sg-card svg,.sg-view svg { display:block; width:100%; height:auto } .sg-card>div { padding:10px 14px 13px } .sg-card b { font-size:17px }
@@ -14,12 +14,13 @@
   const write = L => { try { localStorage.setItem(SHELF, JSON.stringify(L)); return true; } catch { return false; } };
   const empty = d => !d.week && !d.sites.length && !d.laws.length && !d.log.length; // ещё ничего не сделано, терять нечего
   const fail = t => { note = t; toast(t); return false; }; // подпись на карте под окном не видна, поэтому и в окно
-  window.shelve = (d, max = MAX) => { if (empty(d)) return true; const L = shelf(); if (L.length >= max) return fail('Полка полна: удали одну из сохранённых партий'); if (write([{ id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), d }, ...L])) return true; return fail('В браузере нет места: ничего не изменилось. Удали одну из сохранённых партий'); };
+  window.shelve = (d, max = MAX) => { if (empty(d)) return true; const L = shelf().filter(x => x.hand || x.d.seed !== d.seed); /* у одной партии на полке одна последняя копия */ if (L.length >= max) return fail('Полка полна: удали одну из сохранённых партий'); if (write([{ id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), at: Date.now(), d }, ...L])) return true; return fail('В браузере нет места: ничего не изменилось. Удали одну из сохранённых партий'); };
   function swap(d, id) { // текущая на полку, выбранная на стол; если новая не записалась, всё возвращается
     const was = s, before = shelf(); if (!window.shelve(was, id ? MAX + 1 : MAX)) return false;
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { write(before); return fail('В браузере нет места: ничего не изменилось. Удали одну из сохранённых партий'); }
-    if (id) write(shelf().filter(x => x.id !== id)); start(d); return true;
+    if (id) write(shelf().filter(x => x.id !== id || x.hand)); start(d); return true;
   }
+  const keep = () => { const L = shelf(); if (L.length >= MAX) return fail(`Сохранено уже ${MAX} партий. Удали одну из них`); if (!write([{ id: Date.now().toString(36), at: Date.now(), hand: 1, d: s }, ...L])) return fail('В браузере нет места. Удали одну из сохранённых партий'); toast(`Сохранено: ${year(s.t0 + s.q).toLowerCase()}`); return true; }; // метка, к которой можно вернуться
   window.swapGame = swap;
   window.passed = k => { const D = read(DONE, {}); if (D[k || 'plain']) return; D[k || 'plain'] = 1; try { localStorage.setItem(DONE, JSON.stringify(D)); } catch {} };
 
@@ -40,14 +41,23 @@
   const tags = k => { const D = info(k); return el('span', { className: 'sg-tags' }, k ? '' : el('span', { className: 'sg-tag good' }, 'Советуем для начала'), el('span', { className: 'sg-tag' }, `${'●'.repeat(D.hard)}${'○'.repeat(3 - D.hard)} ${HARD[D.hard]}`), read(DONE, {})[k || 'plain'] ? el('span', { className: 'sg-tag good' }, '✓ Пройдено') : ''); };
   const place = d => d.from && G.START[d.from] ? G.START[d.from].n : PLAIN.n, state = d => `${year(d.t0 + d.q)}, жителей ${num(d.pop)}${d.out ? ', в оппозиции' : ''}`;
 
+  // ---------- меню ----------
+  const when = x => x.at ? new Date(x.at).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+  window.menuDlg = () => { const n = shelf().length, why = note; note = ''; modal('', el('h2', {}, 'Меню'), why ? el('p', { className: 'bad', role: 'alert' }, why + '.') : '', el('p', { className: 'dim' }, `${place(s)}. ${state(s)}. Игра и так сохраняется сама. Своё сохранение нужно, чтобы вернуться к этому дню.`),
+    el('div', { className: 'opts' }, opt('Продолжить', '', false, () => dlg.close()), opt('Сохранить сейчас', empty(s) ? 'Сначала сделай что-нибудь в городе' : 'Сюда можно вернуться, даже если дальше всё пойдёт плохо', empty(s), () => keep() ? dlg.close() : menuDlg()), opt(n ? `Загрузить (${n})` : 'Загрузить', n ? 'Твои сохранения и отложенные партии' : 'Сохранённых партий пока нет', !n, () => loadDlg()), opt('Новая партия', 'Обычная область или особый город. Эта партия не пропадёт', false, () => pickDlg()),
+      opt('Перенести на другое устройство', 'Файл или код. Годится и как запасная копия', false, () => { dlg.close(); show({ k: 'move' }); }), opt(Sound.on ? 'Выключить звук' : 'Включить звук', '', false, () => { noise(); menuDlg(); }), opt('Как играть', '', false, () => guide()))); };
+  const rows = (L, again) => L.map(x => el('div', { className: 'sg-save opts' }, opt(`${place(x.d)}. ${year(x.d.t0 + x.d.q)}`, `Жителей ${num(x.d.pop)}${x.d.out ? ', в оппозиции' : ''}${x.at ? '. Записано ' + when(x) : ''}`, false, () => { if (swap(x.d, x.id)) { kill = null; dlg.close(); toast(`Партия открыта: ${year(s.t0 + s.q).toLowerCase()}`); } else again(); }), btn({ className: kill === x.id ? 'bad' : 'dim', 'aria-label': `Удалить: ${place(x.d)}, ${state(x.d)}`, onclick: () => { if (kill !== x.id) kill = x.id; else { write(shelf().filter(q => q.id !== x.id)); kill = null; } again(); } }, kill === x.id ? 'Точно?' : 'Удалить')));
+  window.loadDlg = () => { const L = shelf(), A = L.filter(x => x.hand), B = L.filter(x => !x.hand), again = () => { const y = dlg.scrollTop; window.loadDlg(); dlg.scrollTop = y; }, why = note; note = '';
+    modal('', el('h2', {}, 'Загрузить'), why ? el('p', { className: 'bad', role: 'alert' }, why + '.') : '', el('p', { className: 'dim' }, `Занято мест: ${L.length} из ${MAX}. Партия, которая идёт сейчас, останется в отложенных.`), A.length ? [el('h3', {}, 'Твои сохранения'), ...rows(A, again)] : '', B.length ? [el('h3', {}, 'Отложенные партии'), ...rows(B, again)] : '', L.length ? '' : el('p', {}, 'Сохранённых партий нет.'), el('div', { className: 'acts' }, btn({ onclick: () => { kill = null; menuDlg(); } }, 'Назад'))); };
+
   // ---------- выбор ----------
   let kill = null, note = '';
   window.pickDlg = () => {
-    const L = shelf(), again = () => { const y = dlg.scrollTop; window.pickDlg(); dlg.scrollTop = y; }, why = note; note = '';
-    modal('', el('h2', {}, 'С чего начать'), why ? el('p', { className: 'bad', role: 'alert' }, why + '.') : '', el('p', { className: 'dim' }, empty(s) ? 'У каждого начала свой город, своя беда и своя цель.' : 'Партия, которая идёт сейчас, не пропадёт: она останется здесь, в сохранённых.'),
+    const L = shelf(), why = note; note = '';
+    modal('', el('h2', {}, 'Новая партия'), why ? el('p', { className: 'bad', role: 'alert' }, why + '.') : '', el('p', { className: 'dim' }, empty(s) ? 'У каждого начала свой город, своя беда и своя цель.' : 'Партия, которая идёт сейчас, не пропадёт: она останется в сохранённых.'),
       el('div', { className: 'opts' }, opt('Продолжить текущую партию', `${place(s)}. ${state(s)}`, false, () => { kill = null; dlg.close(); })),
-      L.length ? [el('h3', {}, `Сохранённые партии: ${L.length} из ${MAX}`), ...L.map(x => el('div', { className: 'sg-save opts' }, opt(place(x.d), state(x.d), false, () => { if (swap(x.d, x.id)) { kill = null; dlg.close(); toast(`Партия открыта: ${year(s.t0 + s.q).toLowerCase()}`); } else again(); }), btn({ className: kill === x.id ? 'bad' : 'dim', 'aria-label': `Удалить: ${place(x.d)}, ${state(x.d)}`, onclick: () => { if (kill !== x.id) kill = x.id; else { write(shelf().filter(q => q.id !== x.id)); kill = null; } again(); } }, kill === x.id ? 'Точно?' : 'Удалить')))] : '',
-      el('h3', {}, 'Новая партия'), !empty(s) && L.length >= MAX ? el('p', { className: 'bad' }, `Сохранено уже ${MAX} партий. Удали одну, чтобы начать новую.`) : '',
+      L.length ? el('div', { className: 'opts' }, opt(`Загрузить (${L.length})`, 'Твои сохранения и отложенные партии', false, () => loadDlg())) : '',
+      el('h3', {}, 'С чего начать'), !empty(s) && L.length >= MAX ? el('p', { className: 'bad' }, `Сохранено уже ${MAX} партий. Удали одну, чтобы начать новую.`) : '',
       el('div', { className: 'sg-list', style: 'margin-top:0' }, ['', ...Object.keys(G.START)].map(k => { const D = info(k), v = pic(k); return btn({ className: 'sg-card', onclick: () => aboutDlg(k) }, v.firstChild, el('div', {}, el('b', {}, D.n), tags(k), el('p', {}, D.woe), el('p', {}, el('b', { style: 'font-size:inherit' }, 'Цель: '), D.want))); })));
   };
   function aboutDlg(k) {

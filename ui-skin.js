@@ -33,6 +33,7 @@
   const box = el('div', { id: 'title' }); document.body.append(box);
   window.play = () => { if (!body.contains('title')) return; body.remove('title'); box.classList.add('off'); setTimeout(() => box.remove(), 400); was = null; for (const k in shown) delete shown[k]; hud(); const f = later; later = null; if (f) f(); };
   addEventListener('DOMContentLoaded', () => { const go = s.week > 0 || s.guide && s.guide.at > 0 || s.sites.length;
-    box.append(el('div', {}, el('h1', {}, 'Губернатор'), el('p', {}, 'Город живёт сам. Ты решаешь, кому он достанется')), el('div', { className: 'go' }, btn({ className: 'main', onclick: () => play() }, go ? 'Продолжить' : 'Играть', go ? el('small', {}, `${year(s.t0 + s.q)}, ${num(s.pop)} жителей`) : ''), go ? btn({ onclick: () => { later = null; play(); pickDlg(); } }, 'Другая партия') : ''));
+    box.append(el('div', {}, el('h1', {}, 'Губернатор'), el('p', {}, 'Город живёт сам. Ты решаешь, кому он достанется')), el('div', { className: 'go' }, btn({ className: 'main', onclick: () => play() }, go ? 'Продолжить' : 'Играть', go ? el('small', {}, `${year(s.t0 + s.q)}, ${num(s.pop)} жителей`) : ''), go ? btn({ onclick: () => { later = null; play(); menuDlg(); } }, 'Загрузить или начать новую') : ''));
+    document.body.append(btn({ id: 'menu', title: 'Меню', 'aria-label': 'Меню: сохранить, загрузить, новая партия', onclick: () => menuDlg() }, Art.icon('menu')));
   });
 }

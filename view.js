@@ -46,7 +46,7 @@ const View = (() => {
             float id=hs(c+vec2(vWin.z*7.3+vN3.x*3.1,vWin.z*3.7+vN3.z*5.3)),fl=hs(vec2(id*91.,floor(uTime/11.+id*9.))),off=step(hs(vec2(vWin.z,4.1)),uDark),dead=step(vWin.w,.6);
             diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(1.),diffuseColor.rgb*1.25+.04),(e2.x*e2.y-gls)*.7*(1.-dead));
             vec3 gc=mix(vec3(.05,.1,.15),uSky*.75,.22+.5*f.y+.22*id);gc=mix(gc,vec3(.025),dead);diffuseColor.rgb=mix(diffuseColor.rgb,gc,gls);lit=gls*step(.52,fl)*(1.-off)*(1.-dead)*(.65+.35*id);}` : ''}
-          ${o.tint ? 'vec3 lf=floor(vP*15.);diffuseColor.rgb*=.86+.26*hs(lf.xy*1.7+lf.z*3.1);' : ''}
+          ${o.tint ? 'vec3 lf=floor(vP*15.);diffuseColor.rgb*=mix(1.,.86+.26*hs(lf.xy*1.7+lf.z*3.1),1.-smoothstep(.25,.7,length(fwidth(vP))*15.));' : ''}
           ${o.base ? 'diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,.32,vW.y));' : ''}
           ${o.snow ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.95,1.),uSnow*smoothstep(.3,.6,vUp));' : ''}`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.18,gls);')
@@ -413,7 +413,7 @@ const View = (() => {
     const d = cast(X, Y).clone(), e = eye.position; let t = (e.y - 9) / -d.y; const st = .06 / Math.max(.3, -d.y); for (let i = 0; i < 420; i++, t += st) { const x = e.x + d.x * t, z = e.z + d.z * t, y = e.y + d.y * t; if (!G.inside(Math.floor(x), Math.floor(z))) { if (y < -.5) break; continue; } if (y <= H(x, z) + (solid ? tall[Math.floor(z) * N + Math.floor(x)] : 0)) return { x: Math.floor(x), y: Math.floor(z) }; }
     const q = plane(X, Y); return { x: Math.floor(q.x), y: Math.floor(q.y) };
   }
-  let bgKey = '', pw = 0, ph = 0, ps = 0, tick = 0, lastT = 0, slow = 0, cnt = 0, heldR = 0; const held = new V3(0, -9, 0), hdir = new V3();
+  let bgKey = '', pw = 0, ph = 0, ps = 0, tick = 0, lastT = 0, slow = 0, cnt = 0, heldR = 0; const held = new V3(0, -9, 0), hdir = new V3(), sx = new V3(), sz = new V3();
   // если устройство не успевает, по шагам снижаем чёткость, потом число прохожих
   const QK = 'gubernator.quality', RATIO = PH ? [1.5, 1.25, 1, .85] : [2, 1.6, 1.3, 1]; let lite = 0; try { lite = Math.min(4, +localStorage.getItem(QK) || 0); } catch {}
   let first = 0, tried = false;
@@ -431,7 +431,7 @@ const View = (() => {
     const gold = C(mix(P.sun, '#ff9d52', dusk * .85)); sun.color.copy(moon ? C('#8fa8ff') : gold); sun.intensity = moon ? 1.1 * smooth(.5, .9, night) : 4.1 * (1 - smooth(.05, .5, night)) * (1 - wet * .72) * (cold ? .8 : 1); sky.color.copy(C(mix(mix('#cfe4ff', '#93a7bb', wet), '#5068b0', night))); sky.groundColor.copy(C(mix(cold ? '#b9c8d6' : '#96a070', '#1c2440', night))); sky.intensity = lerp(cold ? 1.7 : 2.2, 1.15, night); U.uSky.value.copy(C(mix(P.bg[0], '#1b2550', night)));
     const hot = [P.bg[0], P.bg[1]].map((v, i) => mix(mix(mix(v, '#8fa0ad', wet * .7), i ? '#e59a72' : '#ffd0a0', dusk * (1 - night) * .6), i ? '#0d1430' : '#26356b', night)), bk = hot.join(); if (bk !== bgKey) { bgKey = bk; cv.style.background = `linear-gradient(${hot[0]},${hot[1]})`; } skirt.material.color.copy(C(mix(cold ? '#f0f4ff' : '#ffffff', '#38426e', night))); scene.fog.color.copy(C(hot[0])); scene.fog.near = far * 1.02; scene.fog.far = far * 3 + 40;
     const r = Math.min(66, far * .5 * Math.max(.75, eye.aspect * .72) * (PH ? 1.3 : 1)), sc = sun.shadow.camera, every = PH ? (lite > 2 ? 40 : pops.length ? 4 : 12) : lite > 2 ? 4 : 1, redo = fresh || tick++ % every === 0 || dir.dot(hdir) < .98 || Math.abs(r / heldR - 1) > .15 || Math.hypot(cam.x - held.x, cam.y - held.z) > r * .16;
-    if (redo) { fresh = false; heldR = r; held.set(cam.x, 0, cam.y); hdir.copy(dir); gl.shadowMap.needsUpdate = true; sun.target.position.set(lerp(N / 2, cam.x, cl(72 / r - 1)), 0, lerp(N / 2, cam.y, cl(72 / r - 1))); sun.position.copy(sun.target.position).addScaledVector(dir, 100); sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.near = 5; sc.far = 200; sc.updateProjectionMatrix(); sun.shadow.radius = 2.2; }
+    if (redo) { fresh = false; heldR = r; held.set(cam.x, 0, cam.y); hdir.copy(dir); gl.shadowMap.needsUpdate = true; sun.target.position.set(lerp(N / 2, cam.x, cl(72 / r - 1)), 0, lerp(N / 2, cam.y, cl(72 / r - 1))); { const q = 2 * r / sun.shadow.mapSize.x, t = sun.target.position; sx.set(dir.z, 0, -dir.x).normalize(); sz.crossVectors(dir, sx); const a = t.dot(sx), b = t.dot(sz); t.addScaledVector(sx, Math.round(a / q) * q - a).addScaledVector(sz, Math.round(b / q) * q - b); } /* сдвиг карты целыми точками тени: края не дрожат */ sun.position.copy(sun.target.position).addScaledVector(dir, 100); sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.near = 5; sc.far = 200; sc.updateProjectionMatrix(); sun.shadow.radius = 2.2; }
     // живое
     for (const k in dyn) M[k].n = 0; LG.n = LB.n = 0; g0 = born = 0; tintC = null; village(s); traffic(s, dt, moving);
     for (const k of cars) { const x = k.x + k.dx * k.t + .5 - k.dy * .15, z = k.y + k.dy * k.t + .5 + k.dx * .15; car(k, x, deck(x, z) + .005, z, night, time); } alive(s, time, dt, night, se, cam, cam.k); woe(s, time); flush(Object.keys(dyn).map(k => M[k])); glowEnd(LG); glowEnd(LB);

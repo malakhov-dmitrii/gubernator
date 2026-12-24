@@ -82,3 +82,8 @@ dialog .acts .main { min-height:54px; font-size:17px }
 body.title #top,body.title #bar,body.title #tip,body.title #panel,body.title #put,body.title #hint { display:none!important }
 @media (max-height:500px) { #title { padding-top:16px; padding-bottom:14px } #title h1 { font-size:54px } #title p { margin-top:8px; max-width:none } #title .go button:only-child { grid-column:1/-1 } #title .go { grid-template-columns:1.4fr 1fr; width:min(560px,100%) } #title .go .main { min-height:56px } }
 @media (prefers-reduced-motion:reduce) { .fly { display:none } }
+
+/* меню: сохранить, загрузить, начать новую */
+#menu { position:fixed; z-index:1; right:calc(12px + env(safe-area-inset-right)); top:calc(12px + env(safe-area-inset-top)); width:46px; height:46px; min-height:46px; padding:0; display:grid; place-items:center; border:0; border-radius:15px; background:#fff; color:var(--ink); box-shadow:0 3px 0 #22315f40,0 0 0 2px #22315f1f } #menu svg { width:24px; height:24px; stroke-width:2.4 } body.title #menu { display:none }
+@media (max-width:760px) { #menu { right:calc(8px + env(safe-area-inset-right)); top:calc(62px + env(safe-area-inset-top)) } }
+@media (min-width:761px) { body.open #menu { display:none } }
