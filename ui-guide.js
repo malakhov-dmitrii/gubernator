@@ -90,7 +90,7 @@
   document.head.append(el('style', { textContent: `
 .now { animation:now 1.3s ease-in-out infinite; position:relative; z-index:1 } @keyframes now { 0%,100% { box-shadow:0 0 0 0 #f2a90000 } 50% { box-shadow:0 0 0 5px #f2a900b0 } } #vote2.now,#res .now { border-radius:10px }
 @media (prefers-reduced-motion:reduce) { .now { box-shadow:0 0 0 4px #f2a900!important } }
-.no-ask #bar { display:none!important } .no-time #spd2,.no-time .spd,.no-votes #left { visibility:hidden } .no-votes #vote2,.no-votes #ask,.no-votes #mood,.no-city #block,.no-cap #foes,.no-inf [data-r=inf],.no-me [data-r=fund] { display:none!important }
+.no-ask #bar { display:none!important } .no-time #spd2,.no-time .spd,.no-votes #left { visibility:hidden } .no-votes #res>#vote2,.no-votes #ask,.no-votes #mood,.no-city #block,.no-cap #foes,.no-inf #res>[data-r=inf],.no-me #res>[data-r=fund] { display:none!important }
 #bar [hidden] { display:none!important }
 .gnote { background:#fff6dd; border-radius:12px; padding:10px 13px; margin:0 52px 12px 0; line-height:1.4 } .gnote button { display:block; border:0; background:none; padding:4px 0 0; min-height:32px; color:var(--dim); font-size:13.5px; text-decoration:underline }` }));
 }

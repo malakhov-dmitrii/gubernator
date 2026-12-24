@@ -78,6 +78,8 @@ dialog h2 { font-size:30px; margin:0 0 8px } .news { background:#f8f4ea; font-fa
 .eff{display:block;margin-top:4px;color:var(--good)!important;font-weight:700}.paid{margin:14px 0;display:grid;gap:7px;font-size:14px}.mark.plain::after{display:none}.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{text-align:center;justify-content:center;min-height:44px;padding:8px 4px}
 @media (min-width:761px) and (max-width:1080px) { #bar { max-width:calc(100vw - 16px); overflow-x:auto } #bar button { padding:6px 5px 5px; font-size:12px } #bar .sp { width:30px } }
 </style>
+<link rel="stylesheet" href="skin.css?v=27">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22315f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Губернатор"><meta property="og:image" content="https://malakhov-dmitrii.github.io/gubernator/icon-512.png">
 </head>
 <body>
 <canvas id="map" tabindex="0" aria-label="Карта области. Всё важное доступно и из кнопок внизу."></canvas>
@@ -88,7 +90,7 @@ dialog h2 { font-size:30px; margin:0 0 8px } .news { background:#f8f4ea; font-fa
 <div id="hint" role="status"></div>
 <nav id="bar" class="card"></nav>
 <dialog id="dlg"></dialog>
-<script src="three.js?v=23"></script><script src="city.js?v=23"></script><script src="politics.js?v=23"></script><script src="drama.js?v=23"></script><script src="night.js?v=23"></script><script src="people.js?v=23"></script><script src="view.js?v=23"></script><script src="sound.js?v=23"></script><script src="starts.js?v=23"></script><script src="shocks.js?v=23"></script><script src="folk-cast.js?v=23"></script><script src="folk-cast2.js?v=23"></script><script src="folk.js?v=23"></script><script src="guide.js?v=23"></script>
+<script src="three.js?v=27"></script><script src="city.js?v=27"></script><script src="politics.js?v=27"></script><script src="drama.js?v=27"></script><script src="night.js?v=27"></script><script src="people.js?v=27"></script><script src="view.js?v=27"></script><script src="sound.js?v=27"></script><script src="starts.js?v=27"></script><script src="shocks.js?v=27"></script><script src="folk-cast.js?v=27"></script><script src="folk-cast2.js?v=27"></script><script src="folk.js?v=27"></script><script src="guide.js?v=27"></script>
 <script>
 'use strict';
 const $ = q => document.querySelector(q), G = Gov, T = G.T, cv = $('#map'), cx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -134,9 +136,9 @@ function hud() {
   const l = G.left(s), c = s.c;
   put('#date', s.t0 + s.q + '|' + s.term + Sound.on, e => e.replaceChildren(year(s.t0 + s.q), btn({ id: 'snd', title: Sound.on ? 'Выключить звук (M)' : 'Включить звук (M)', 'aria-label': Sound.on ? 'Выключить звук' : 'Включить звук', onclick: noise }, Art.icon(Sound.on ? 'sound' : 'mute'))));
   $('#prog').style.transform = `scaleX(${((s.week % G.QW) + s.acc / G.WEEK) / G.QW})`;
-  put('#left', l + '|' + saveBad + !!s.out + phone() + Math.round(s.pop / 10), e => e.textContent = saveBad ? 'Браузер не даёт сохранять игру' : l === 1 ? !phone() ? 'Выборы в конце этого квартала' : 'Выборы скоро!' : `${s.out && !phone() ? 'Ты в оппозиции. ' : ''}До выборов ${phone() || s.out ? `кварталов: ${l}` : `${l} кв. Жителей ${num(s.pop)}`}`);
+  put('#left', l + '|' + saveBad + !!s.out + phone() + Math.round(s.pop / 10), e => e.textContent = saveBad ? 'Браузер не даёт сохранять игру' : l === 1 ? !phone() ? 'Выборы в конце этого квартала' : 'Выборы скоро!' : `${s.out && !phone() ? 'Ты в оппозиции. ' : ''}До выборов ${phone() || s.out ? `${l} кв.` : `${l} кв. Жителей ${num(s.pop)}`}`);
   const net = c.income - c.spend, fc = forecast(), fcT = `${num(fc)}%`, fcC = fc < 50 ? 'bad' : 'good';
-  put('#res', [s.budget, s.fund, s.inf, s.pop, net, fc].map(Math.round).join(), e => e.replaceChildren(...[[s.out ? 'Казна, млн' : 'Бюджет, млн', num(s.budget), s.out ? 'не твоя' : sign(net) + ' в кв.', s.budget < 0], ['Штаб, млн', num(s.fund), 'твои деньги'], ['Влияние', num(s.inf), sign(infRate()) + ' в кв.']].map(([n, v, d, bad], i) => cellOf(el('div', {}, el('span', {}, n), el('b', { className: bad ? 'bad' : '' }, v), el('span', {}, d)), i)), el('div', { id: 'vote2' }, el('span', {}, 'Голосов'), el('b', { className: fcC }, fcT), el('span', {}, 'нужно 50%'))));
+  put('#res', [s.budget, s.fund, s.inf, s.pop, net, fc].map(Math.round).join(), e => e.replaceChildren(...[[(s.out ? 'Казна' : 'Бюджет') + (phone() ? '' : ', млн'), num(s.budget), phone() ? s.out ? '' : sign(net) : s.out ? 'не твоя' : sign(net) + ' в кв.', s.budget < 0], [phone() ? 'Штаб' : 'Штаб, млн', num(s.fund), phone() ? '' : 'твои деньги'], ['Влияние', num(s.inf), sign(infRate()) + (phone() ? '' : ' в кв.')]].map(([n, v, d, bad], i) => cellOf(el('div', {}, el('span', {}, n), el('b', { className: bad ? 'bad' : '' }, v), el('span', {}, d)), i)), el('div', { id: 'vote2' }, el('span', {}, 'Голосов'), el('b', { className: fcC }, fcT), el('span', {}, phone() ? '' : 'нужно 50%'))));
   put('#ask', fcT, e => e.replaceChildren(el('span', { className: 'dim' }, 'Голосов сейчас'), el('span', {}, el('b', { className: fcC }, fcT), ', нужно 50%')));
   put('#spd2', spd, e => e.replaceChildren(...speeds('')));
   const A = advice(); put('#tip', !A ? '' : [A.n, A.d, A.go, !!mode].join('|'), e => { e.hidden = !A || !!mode; if (A) e.replaceChildren(A.pic, el('div', {}, el('b', {}, A.n), el('small', {}, A.d)), btn({ className: 'main', onclick: A.f }, A.go)); });
@@ -240,7 +242,7 @@ function fx(o, q = {}) { // последствия, которые видны з
 function act(ok, keep) { if (ok) { save(); if (!keep) sig = ''; } sig = ''; panel(); hud(); }
 // запертая кнопка сама говорит, сколько не хватает: цена уже написана справа
 const gap = (r, d) => { const m = /^([\d\s]+)(влияния|млн)( из штаба)?$/.exec(r || ''); return m && s && !/Не хватает:/.test(d) ? lack(m[3] ? s.fund : m[2] === 'млн' ? s.budget : s.inf, +m[1].replace(/\s/g, ''), m[2] + (m[3] ? ' в штабе' : '')) : ''; };
-const opt = (n, d, off, go, right, pressed) => off && (d = gap(right, d) + d, 0) || btn({ disabled: off, onclick: go, ...(pressed != null ? { 'aria-pressed': pressed } : {}) }, el('div', { className: 'row' }, el('b', {}, n), right ? el('b', {}, right) : ''), d ? el('small', {}, d) : '');
+const opt = (n, d, off, go, right, pressed) => off && (d = gap(right, d) + d, 0) || btn({ disabled: off, onclick: go, ...(pressed != null ? { 'aria-pressed': pressed } : {}) }, el('div', { className: 'row' }, el('b', {}, n), right ? priceTag(right) : ''), d ? el('small', {}, d) : '');
 const RIV = ['rivalHit', 'rivalDue', 'pact', 'deputy', 'debate', 'capCold', 'outOffer'], CAPS = ['capTask', 'capDue', 'capCheck', 'capGift', 'center'], BOSS = 'Лев Державин';
 const picOf = (a, v, c) => v.e ? Art.face(v.e.who, v.e.mood, c) : v.man ? folkFace(v.man, c) : RIV.includes(a.id) ? Art.face(s.rival.n, s.rival.mood, c) : CAPS.includes(a.id) ? Art.face(BOSS, s.cap.trust - 50, c) : Art.icon(Art.FOR[a.id], 'tile ' + (c || ''));
 const hero = (pic, ...kids) => el('div', { className: 'hero' }, pic, el('div', {}, kids)), withPic = (pic, b) => { const d = el('div'); d.append(...b.childNodes); b.append(el('div', { className: 'pic' }, pic, d)); return b; };
@@ -534,7 +536,7 @@ function say(plate, F) {
 }
 function overlay() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  const F = (w, z) => cx.font = `${w} ${z}px "PT Sans","Avenir Next","Segoe UI",sans-serif`;
+  const F = (w, z) => cx.font = `${w} ${z}px Rubik,"PT Sans","Segoe UI",sans-serif`;
   const used = [], plate = (t, x, y, z, bg, fg) => { F(700, z); const w = cx.measureText(t).width + z, h = z * 1.7 + 3; for (let i = 0, o; i < 6 && (o = used.find(u => Math.abs(u.x - x) < (u.w + w) / 2 && Math.abs(u.y - y) < h)); i++) y = o.y + h; used.push({ x, y, w }); cx.fillStyle = bg; cx.beginPath(); cx.roundRect(x - w / 2, y - z * .85, w, z * 1.7, z * .5); cx.fill(); cx.fillStyle = fg; cx.fillText(t, x, y + .5); };
   if (cam.k > .55 && !tinted()) for (const e of s.ents) { if (e.gone) continue; const o = e.kind === 'force' ? 1 : 1.5, p = toS(e.x + o, e.y + o); plate(e.kind === 'force' ? 'УВД' : e.open ? e.n + (e.city ? ', городское' : '') : e.n + ', закрыто', p.x, p.y + 16 * cam.k, 12.5, '#fdfdfbe0', e.open ? '#1c2733' : '#8a5a52'); }
   if (cam.k > .55 && !tinted()) for (const m of s.mine || []) if (s.week - m.w < 40 || (cam.k > 1.9 && G.AREA[m.k])) { const o = G.AREA[m.k] ? .5 : 1, p = toS(m.x + o, m.y + o, m.k === 'park' ? 1 : 2.6); plate(flag(m), p.x, p.y - 8, 13, '#2f7d4fe8', '#fff'); }
@@ -546,7 +548,7 @@ function overlay() {
   if (!nightMap) folkDraw(plate);
   for (const p of pins()) { const y = p.y - 8 - (calm.matches ? 0 : Math.abs(Math.sin(time * 3)) * 5), r = 21, i = p.who && Art.pic(p.who); cx.fillStyle = '#0003'; cx.beginPath(); cx.ellipse(p.x, p.y + 22, 8, 3, 0, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, y, r + 3, 0, 7); cx.fill(); cx.beginPath(); cx.moveTo(p.x - 8, y + r); cx.lineTo(p.x + 8, y + r); cx.lineTo(p.x, y + r + 11); cx.fill(); if (i && i.complete && i.naturalWidth) { cx.save(); cx.beginPath(); cx.arc(p.x, y, r, 0, 7); cx.clip(); cx.drawImage(i, p.x - r, y - r, r * 2, r * 2); cx.restore(); } cx.fillStyle = '#b8322b'; cx.beginPath(); cx.arc(p.x + 16, y - 15, 9, 0, 7); cx.fill(); cx.fillStyle = '#fff'; F(700, 13); cx.fillText('!', p.x + 16, y - 14.5); }
   if (touch && mode && (mode.k === 'place' || mode.k === 'zone') && hover) { const p = toS(hover.x + .5, hover.y + .5, .2), y = p.y - 26 - (calm.matches ? 0 : Math.abs(Math.sin(time * 3)) * 6), ok = mode.k === 'zone' || G.canPlace(s, mode.id, hover.x, hover.y); cx.fillStyle = '#0004'; cx.beginPath(); cx.ellipse(p.x, p.y, 9, 4, 0, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, y, 17, 0, 7); cx.moveTo(p.x - 9, y + 13); cx.lineTo(p.x + 9, y + 13); cx.lineTo(p.x, y + 25); cx.fill(); cx.fillStyle = ok ? '#1b7a4b' : '#b8322b'; cx.beginPath(); cx.arc(p.x, y, 13, 0, 7); cx.fill(); cx.fillStyle = '#fff'; F(700, 17); cx.fillText(ok ? '✓' : '×', p.x, y + 1); }
-  const a = time - toastAt; if (toastText && a < 4.5) { F(700, 16); const w = Math.min(vw - 20, cx.measureText(toastText).width + 32), y = !phone() ? 44 : $('#top').getBoundingClientRect().bottom + 28, lines = []; let L = ''; for (const q of toastText.split(' ')) { if (cx.measureText(L + ' ' + q).width > vw - 60) { lines.push(L); L = q; } else L += (L ? ' ' : '') + q; } lines.push(L); cx.globalAlpha = Math.min(1, (4.5 - a) * 2); cx.fillStyle = '#1d2a36'; cx.beginPath(); cx.roundRect(vw / 2 - w / 2, y - 20, w, 20 + lines.length * 21, 10); cx.fill(); cx.fillStyle = '#fff'; lines.forEach((q, i) => cx.fillText(q, vw / 2, y + i * 21)); cx.globalAlpha = 1; }
+  const a = time - toastAt; if (toastText && a < 4.5) { F(700, 16); const w = Math.min(vw - 20, cx.measureText(toastText).width + 32), y = !phone() ? 44 : $('#top').getBoundingClientRect().bottom + 28, lines = []; let L = ''; for (const q of toastText.split(' ')) { if (cx.measureText(L + ' ' + q).width > vw - 60) { lines.push(L); L = q; } else L += (L ? ' ' : '') + q; } lines.push(L); cx.globalAlpha = Math.min(1, (4.5 - a) * 2); cx.fillStyle = '#22315f'; cx.beginPath(); cx.roundRect(vw / 2 - w / 2, y - 22, w, 24 + lines.length * 21, 16); cx.fill(); cx.fillStyle = '#fff'; lines.forEach((q, i) => cx.fillText(q, vw / 2, y + i * 21)); cx.globalAlpha = 1; }
 }
 
 // ---------- раскраска районов и что слышно ----------
@@ -568,13 +570,16 @@ function ear() { // что под камерой
 let seen = null, nth = 0, last = 0, time = 0, acc = 0, ui = 0, sv = 5;
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; time += dt;
-  const run = !dlg.open && s.phase === 'play' && spd > 0 && !(window.guideHold && guideHold()) && !(mode && (phone() || ['affair', 'place', 'zone'].includes(mode.k))); // пока решаешь, время стоит; на телефоне окно закрывает карту, и время стоит всегда
+  const run = !dlg.open && !document.body.classList.contains('title') && s.phase === 'play' && spd > 0 && !(window.guideHold && guideHold()) && !(mode && (phone() || ['affair', 'place', 'zone'].includes(mode.k))); // пока решаешь, время стоит; на телефоне окно закрывает карту, и время стоит всегда
   if (run) { acc += dt * spd; while (acc >= .25 && s.phase === 'play' && !s.fresh) { acc -= .25; G.step(s, .25); } }
-  if (s.fresh && !dlg.open && s.phase === 'play') { s.fresh = false; acc = 0; Sound.play('call'); const a = s.inbox[s.inbox.length - 1]; if (a && !(mode && (phone() || ['affair', 'place', 'zone'].includes(mode.k)))) { const at = a.ent != null ? s.ents[a.ent] : G.FOLK[a.p?.k] && G.folkHome(s, G.folkOf(s).find(f => f.k === a.p.k)); if (at) { back = { x: cam.x, y: cam.y, k: cam.k }; look(at.x, at.y); } show({ k: 'affair', id: a.uid }); } }
+  if (document.body.classList.contains('title')) spin = Math.max(spin, dt * .05);
+  else if (s.fresh && !dlg.open && s.phase === 'play') { s.fresh = false; acc = 0; Sound.play('call'); const a = s.inbox[s.inbox.length - 1]; if (a && !(mode && (phone() || ['affair', 'place', 'zone'].includes(mode.k)))) { const at = a.ent != null ? s.ents[a.ent] : G.FOLK[a.p?.k] && G.folkHome(s, G.folkOf(s).find(f => f.k === a.p.k)); if (at) { back = { x: cam.x, y: cam.y, k: cam.k }; look(at.x, at.y); } show({ k: 'affair', id: a.uid }); } }
+  if (!document.body.classList.contains('title')) {
   if (s.saga && s.saga.show && !dlg.open && s.phase === 'play' && window.sagaDlg) { mode = null; panel(); sagaDlg(); }
   if (fresh3 && !dlg.open && s.phase === 'play') { fresh3 = false; whatsNew(); }
   else if (!dlg.open && s.phase === 'play' && (s.rankUp || s.offer && !s.out || s.final === 1)) { mode = null; panel(); if (s.rankUp) rankDlg(); else if (s.offer) offerDlg(); else finalDlg(); }
   if (s.phase === 'paper' && !dlg.open) { save(); paper(); } else if ((s.phase === 'won' || s.phase === 'lost') && !dlg.open) { if (window.nightRun) nightRun(dt); else if (document.readyState === 'complete') { save(); vote(); } }
+  }
   if ((ui -= dt) < 0) { ui = .2; hud(); panel(); Sound.tick(s, ear(), .2, run); } if ((sv -= dt) < 0) { sv = 6; save(); }
   const aim = mode && (mode.k === 'place' || mode.k === 'zone');
   View.pace(!dlg.open && seen === false); fly(dt); if (!dlg.open || seen !== dlg.open || nth++ % 12 === 0) View.draw(cx, s, cam, vw, vh, dpr, calm.matches ? 0 : time, dt * (spd || 0), run && !calm.matches, { cells: aim && hover && mode.k === 'place' && G.inside(hover.x, hover.y) ? G.lotOf(s, mode.id, hover.x, hover.y) : null, zones: tint(), night: !!nightMap, hover: aim ? hover : null, brush: aim && mode.k === 'zone', ok: aim && hover && G.inside(hover.x, hover.y) && (mode.k === 'zone' || G.canPlace(s, mode.id, hover.x, hover.y)) });
@@ -587,6 +592,6 @@ addEventListener('DOMContentLoaded', () => { // после файлов ui-*.js:
   requestAnimationFrame(frame);
 });
 </script>
-<script src="ui-night.js?v=23"></script><script src="ui-starts.js?v=23"></script><script src="ui-shocks.js?v=23"></script><script src="ui-folk.js?v=23"></script><script src="ui-guide.js?v=23"></script>
+<script src="ui-night.js?v=27"></script><script src="ui-starts.js?v=27"></script><script src="ui-shocks.js?v=27"></script><script src="ui-folk.js?v=27"></script><script src="ui-guide.js?v=27"></script><script src="ui-skin.js?v=27"></script>
 </body>
 </html>
